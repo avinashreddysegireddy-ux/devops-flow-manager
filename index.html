@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOps Flow Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════ TOPBAR ═══════════════════════════════ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo">
+        <div class="logo-icon">⬡</div>
+        <span>DevOps Flow</span>
+      </div>
+      <nav class="nav-tabs" id="main-nav">
+        <button class="nav-tab active" data-tab="pipelines">Pipelines</button>
+        <button class="nav-tab" data-tab="environments">Environments</button>
+        <button class="nav-tab" data-tab="artifacts">Artifacts</button>
+        <button class="nav-tab" data-tab="settings">Settings</button>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="sys-status">
+        <div class="status-dot" id="sys-dot"></div>
+        <span class="status-label" id="sys-label">all systems nominal</span>
+      </div>
+      <button class="btn-sm" id="btn-run" onclick="triggerRun()">▶ Run Pipeline</button>
+      <button class="btn-primary" onclick="deployNow()">🚀 Deploy</button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════ APP SHELL ═══════════════════════════ -->
+  <div class="app-shell">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar" id="sidebar">
+
+      <div class="sidebar-section">
+        <div class="sidebar-heading">Branches</div>
+        <div class="sidebar-item active" data-branch="main" onclick="selectBranch(this,'main')">
+          <span class="dot green"></span> main <span class="badge">12</span>
+        </div>
+        <div class="sidebar-item" data-branch="staging" onclick="selectBranch(this,'staging')">
+          <span class="dot blue"></span> staging <span class="badge">5</span>
+        </div>
+        <div class="sidebar-item" data-branch="develop" onclick="selectBranch(this,'develop')">
+          <span class="dot amber"></span> develop <span class="badge">3</span>
+        </div>
+        <div class="sidebar-item" data-branch="hotfix" onclick="selectBranch(this,'hotfix')">
+          <span class="dot red"></span> hotfix/1.4.2 <span class="badge">1</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-heading">Recent Runs</div>
+        <div class="sidebar-item" data-run="#1847" onclick="selectRun(this,'#1847')">
+          <span class="dot green"></span> #1847 · passed
+        </div>
+        <div class="sidebar-item active" data-run="#1848" onclick="selectRun(this,'#1848')">
+          <span class="dot blue pulse-dot"></span> #1848 · running
+        </div>
+        <div class="sidebar-item" data-run="#1846" onclick="selectRun(this,'#1846')">
+          <span class="dot red"></span> #1846 · failed
+        </div>
+        <div class="sidebar-item" data-run="#1845" onclick="selectRun(this,'#1845')">
+          <span class="dot green"></span> #1845 · passed
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-heading">Environments</div>
+        <div class="sidebar-item" onclick="selectEnv(this,'development')">
+          <span class="dot green"></span> development
+        </div>
+        <div class="sidebar-item" onclick="selectEnv(this,'staging')">
+          <span class="dot green"></span> staging
+        </div>
+        <div class="sidebar-item" onclick="selectEnv(this,'production')">
+          <span class="dot green"></span> production
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-heading">Integrations</div>
+        <div class="sidebar-item" onclick="alert('GitHub connected')">
+          <span class="integration-icon">🐙</span> GitHub
+        </div>
+        <div class="sidebar-item" onclick="alert('Docker connected')">
+          <span class="integration-icon">🐳</span> Docker Hub
+        </div>
+        <div class="sidebar-item" onclick="alert('AWS connected')">
+          <span class="integration-icon">☁️</span> AWS EKS
+        </div>
+        <div class="sidebar-item" onclick="alert('Slack notifications active')">
+          <span class="integration-icon">💬</span> Slack
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ── MAIN CANVAS ── -->
+    <main class="canvas" id="main-canvas">
+
+      <!-- PAGE: PIPELINES -->
+      <div class="page active" id="page-pipelines">
+
+        <!-- Metrics Row -->
+        <div class="metrics-row">
+          <div class="metric-card">
+            <div class="metric-label">Success Rate</div>
+            <div class="metric-value green" id="m-success">94.2%</div>
+            <div class="metric-trend up">▲ 2.1% vs last week</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Avg Duration</div>
+            <div class="metric-value blue" id="m-duration">4m 38s</div>
+            <div class="metric-trend up">▼ 12s faster</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Deployments</div>
+            <div class="metric-value" id="m-deploys">47</div>
+            <div class="metric-sub">this week</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Coverage</div>
+            <div class="metric-value cyan" id="m-coverage">87.6%</div>
+            <div class="metric-trend up">▲ 0.8%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Open Issues</div>
+            <div class="metric-value amber" id="m-issues">3</div>
+            <div class="metric-trend down">▲ 1 new</div>
+          </div>
+        </div>
+
+        <!-- Run Header -->
+        <div class="run-header">
+          <div class="run-info">
+            <span class="run-badge" id="run-id">#1848</span>
+            <div>
+              <div class="run-title">feat: add oauth2 integration <span class="run-author">· @alex.morgan</span></div>
+              <div class="run-meta">Triggered <strong>2 min ago</strong> · branch <strong id="run-branch">main</strong> · commit <code id="run-commit">a3f92d1</code></div>
+            </div>
+          </div>
+          <div class="run-progress-wrap">
+            <span class="run-progress-label">Progress</span>
+            <div class="progress-bar"><div class="progress-fill" id="main-progress" style="width:58%"></div></div>
+            <span class="progress-pct" id="progress-label">58%</span>
+            <button class="btn-cancel" onclick="cancelRun()">✕ Cancel</button>
+          </div>
+        </div>
+
+        <!-- Pipeline Stages -->
+        <div class="pipeline-wrap">
+          <div class="pipeline" id="pipeline-stages">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- Stage Detail Panel -->
+        <div class="detail-panel">
+          <div class="detail-header">
+            <div class="detail-title" id="detail-title">Build — Jobs</div>
+            <div class="detail-tabs" id="detail-tabs">
+              <button class="detail-tab active" data-dtab="jobs">Jobs</button>
+              <button class="detail-tab" data-dtab="logs">Logs</button>
+              <button class="detail-tab" data-dtab="artifacts">Artifacts</button>
+              <button class="detail-tab" data-dtab="tests">Test Results</button>
+            </div>
+          </div>
+          <div id="dtab-jobs"><div class="jobs-grid" id="jobs-container"></div></div>
+          <div id="dtab-logs" style="display:none"><div class="log-view" id="log-container"></div></div>
+          <div id="dtab-artifacts" style="display:none"><div class="jobs-grid" id="artifacts-container"></div></div>
+          <div id="dtab-tests" style="display:none"><div class="test-summary" id="test-container"></div></div>
+        </div>
+
+      </div>
+
+      <!-- PAGE: ENVIRONMENTS -->
+      <div class="page" id="page-environments">
+        <div class="page-title">Environments</div>
+        <div class="env-grid" id="env-grid"></div>
+      </div>
+
+      <!-- PAGE: ARTIFACTS -->
+      <div class="page" id="page-artifacts">
+        <div class="page-title">Artifacts Registry</div>
+        <div class="artifacts-table-wrap">
+          <table class="artifacts-table" id="artifacts-table">
+            <thead>
+              <tr>
+                <th>Name</th><th>Type</th><th>Branch</th><th>Size</th><th>Created</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="artifacts-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGE: SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="page-title">Settings</div>
+        <div class="settings-grid" id="settings-grid"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ═══════════════════════════════ NOTIFICATION TOAST ═══════════════ -->
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
